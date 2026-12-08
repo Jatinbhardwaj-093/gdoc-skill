@@ -42,7 +42,7 @@ def print_setup_help() -> None:
 4. Save it to:
    ~/.config/gdoc/credentials.json
 5. Re-run:
-   python3 ~/.gemini/antigravity-cli/skills/gdoc/scripts/gdoc_api.py --check
+   python3 scripts/gdoc_api.py --check
 """
     )
 

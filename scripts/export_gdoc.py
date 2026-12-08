@@ -198,18 +198,23 @@ def export_docx(html_path: Path, docx_path: Path) -> None:
     raise RuntimeError("Neither pandoc nor textutil found to create DOCX.")
 
 
-def copy_to_clipboard(html_path: Path) -> None:
+def copy_to_clipboard(html_path: Path) -> bool:
     """Copy styled HTML as rich text (RTF) to macOS clipboard via textutil + pbcopy."""
     textutil = shutil.which("textutil")
     pbcopy = shutil.which("pbcopy")
     if not (textutil and pbcopy):
-        raise RuntimeError("macOS textutil and pbcopy are required for --clipboard.")
+        print(
+            "Clipboard skipped: macOS textutil/pbcopy not available; upload the .docx or .html to Google Drive.",
+            file=sys.stderr,
+        )
+        return False
     rtf = subprocess.run(
         [textutil, "-convert", "rtf", "-stdout", str(html_path)],
         capture_output=True,
         check=True,
     )
     subprocess.run([pbcopy], input=rtf.stdout, check=True)
+    return True
 
 
 def main() -> int:
@@ -240,8 +245,8 @@ def main() -> int:
         print(f"DOCX: {docx_path}")
 
     if args.clipboard:
-        copy_to_clipboard(html_path)
-        print("Clipboard: Rich text copied (Cmd+V into Google Docs)")
+        if copy_to_clipboard(html_path):
+            print("Clipboard: Rich text copied (Cmd+V into Google Docs)")
 
     return 0
 
