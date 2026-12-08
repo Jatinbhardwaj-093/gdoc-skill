@@ -1,45 +1,82 @@
 # gdoc-skill
 
-An agent-agnostic **Agent Skill** (`SKILL.md`) for authoring, formatting, and publishing polished **Google Docs (Google Drive documents)**—such as proposals, technical reports, PRDs, RFCs, and executive briefs—directly from any AI coding or productivity agent.
+An open, agent-agnostic **Agent Skill** (`SKILL.md`) for authoring, formatting, and publishing polished **Google Docs (Google Drive documents)**—such as client proposals, technical reports, PRDs, RFCs, and executive briefs—directly from any AI agent.
 
-> **Purpose:** Unlike generic Markdown/scratchpad skills, `gdoc-skill` is built specifically to produce **formatted Google Drive deliverables** with executive typography, shaded callouts, clean tables, and direct Google Drive publishing or one-paste export.
+> **Purpose:** Unlike generic Markdown or scratchpad skills, `gdoc-skill` is built specifically to produce **formatted Google Drive deliverables** with executive typography, shaded callouts, clean tables, and direct Google Drive publishing or one-paste export.
 
 ## Compatibility
 
-Follows the standard `SKILL.md` Agent Skills convention and works across any skill-capable agent, including:
-- **Antigravity / Gemini CLI** (`~/.gemini/antigravity-cli/skills/gdoc`)
-- **Cross-agent shared directory** (`~/.agents/skills/gdoc`)
-- **Claude Code** (`~/.claude/skills/gdoc` or `.claude/skills/gdoc`)
-- **Codex / Cursor / Project-local** (`.agents/skills/gdoc`)
-
-## Features
-- **Google Docs Formatting Guide** (`references/formatting_guide.md`): Layout standards, metadata blocks, callout boxes (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`), comparison tables, and templates (Proposal/RFC, PRD, Meeting Notes).
-- **Direct Google Drive Publisher** (`scripts/gdoc_api.py`): Uploads `.md` or `.html` directly to Google Drive as a native Google Doc (`application/vnd.google-apps.document`) and returns the shareable edit URL.
-- **Rich Export & Clipboard** (`scripts/export_gdoc.py`): Converts Markdown (with GFM tables and GitHub alerts) to Google-Docs-styled HTML, `.docx` (via `pandoc`), and macOS rich clipboard (`Cmd+V` directly into Google Docs).
+Follows the standard `SKILL.md` Agent Skills spec and works with any skill-capable AI agent:
+- **Shared Agents (`~/.agents/skills/gdoc`)** — Antigravity, Codex, OpenCode, etc.
+- **Claude Code (`~/.claude/skills/gdoc` or `.claude/skills/gdoc`)**
+- **Cursor / Project-local (`.agents/skills/gdoc`)**
+- **Antigravity / Gemini CLI (`~/.gemini/antigravity-cli/skills/gdoc`)**
 
 ## Installation
 
-Clone into your agent's skills directory (example using the shared `~/.agents/skills/` path):
-
+### Option 1: `skills` CLI (recommended)
 ```bash
-git clone https://github.com/Jatinbhardwaj-093/gdoc-skill.git ~/.agents/skills/gdoc
+npx skills add Jatinbhardwaj-093/gdoc-skill
 ```
 
-Or project-local:
+### Option 2: `git clone`
+Clone into your agent's global or project-local skills folder:
 
 ```bash
+# Global (shared across agents)
+git clone https://github.com/Jatinbhardwaj-093/gdoc-skill.git ~/.agents/skills/gdoc
+
+# Claude Code
+git clone https://github.com/Jatinbhardwaj-093/gdoc-skill.git ~/.claude/skills/gdoc
+
+# Project-local
 git clone https://github.com/Jatinbhardwaj-093/gdoc-skill.git .agents/skills/gdoc
 ```
 
-## Quick Usage
+## Prerequisites
+
+- **Required for export**: Python 3.10+ and [`pandoc`](https://pandoc.org/installing.html) (`brew install pandoc` on macOS, `apt install pandoc` on Ubuntu/Debian).
+- **Optional (Direct Google Drive publishing)**:
+  1. Install Python dependencies:
+     ```bash
+     pip install -r requirements.txt
+     ```
+  2. In [Google Cloud Console](https://console.cloud.google.com/), enable **Google Drive API**, create an **OAuth 2.0 Client ID (Desktop app)**, and save the downloaded JSON to `~/.config/gdoc/credentials.json`.
+
+## Usage
+
+Once installed, ask your AI agent things like:
+- *"Create a Google Doc proposal for migrating our auth service."*
+- *"Write a Q4 engineering report as a formatted gdoc."*
+- *"Draft a PRD for feature X and publish it to Google Drive."*
+
+Or run the scripts directly:
 
 ```bash
-# Export styled HTML + DOCX + copy rich text to macOS clipboard
-python3 scripts/export_gdoc.py proposal.md --clipboard
+# 1. Export Google-Docs-styled HTML + DOCX (+ macOS rich clipboard for Cmd+V)
+python3 scripts/export_gdoc.py proposal.md --outdir ./out --clipboard
 
-# Check Google Drive API readiness
+# 2. Check Google Drive API readiness
 python3 scripts/gdoc_api.py --check
 
-# Publish directly to Google Drive as a native Google Doc
+# 3. Publish directly to Google Drive as a native Google Doc
 python3 scripts/gdoc_api.py publish proposal.md --title "Project Proposal"
 ```
+
+## Repository Structure
+
+```text
+gdoc-skill/
+├── SKILL.md                      # Main agent instructions
+├── references/
+│   └── formatting_guide.md       # Google Docs layout, callouts, tables & templates
+├── scripts/
+│   ├── export_gdoc.py            # Markdown -> styled HTML, DOCX, & rich clipboard
+│   └── gdoc_api.py               # Direct Google Drive / Google Docs publisher
+├── requirements.txt              # Optional Google Drive API Python deps
+└── LICENSE                       # MIT License
+```
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
