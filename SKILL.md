@@ -42,35 +42,44 @@ executive briefs, and summaries).
        Use plain lines or bullets for those. Reserve tables for technical specs,
        comparisons, benchmarks, or detailed multi-column data.
 
-3. **Check Google Drive Publishing Mode (Primary)**
-   - Run the API readiness check (use active `.venv` Python if available):
+3. **Deliver via 3-Tier Publishing Flow**
+   Choose the highest-fidelity available tier automatically (never block the
+   user on an auth wall if they just want a document now):
+
+   - **Tier 1 (Connected Google Docs / Drive MCP Server):**
+     If the active agent already has a Google Docs or Google Drive MCP tool
+     connected, use it to create the document directly and return the Google Doc
+     URL. *(Note: if the MCP tool only accepts plain text and drops custom
+     themes/callouts, prefer Tier 2 when configured.)*
+
+   - **Tier 2 (Built-in `gdoc_api.py` OAuth — Full Styling Fidelity):**
+     Check readiness (use active `.venv` Python if available):
      ```bash
      python3 scripts/gdoc_api.py --check
      ```
-   - **If API ready**: publish directly to Google Drive as a native Google Doc
-     and return the clickable `https://docs.google.com/document/d/.../edit` URL.
-   - **If API not configured**: offer to run the one-time setup so the agent can
-     create Google Docs directly:
-     ```bash
-     python3 scripts/gdoc_api.py setup --install-deps --credentials /path/to/client_secret.json
-     ```
-     (Or fall back to `scripts/export_gdoc.py` for `.docx` / HTML / clipboard if
-     the user prefers not to connect Google Drive yet.)
-
-4. **Publish Directly to Google Drive (or Export)**
-   - **Direct Google Drive publish (primary):**
+     If ready, publish directly to Google Drive as a native Google Doc with full
+     theme, font, callout, and table styling:
      ```bash
      python3 scripts/gdoc_api.py publish report.md \
        --title "Q4 Architecture Proposal" \
        --theme blue --font Arial --scale standard --open
      ```
-   - **Local export fallback (`.docx`, HTML, macOS clipboard):**
+
+   - **Tier 3 (Zero-Setup Instant Export + Setup Offer):**
+     If neither MCP nor `gdoc_api.py` is configured yet, immediately export
+     `.docx`, `.html`, and copy rich text to the clipboard so the user gets
+     their formatted document right away:
      ```bash
      python3 scripts/export_gdoc.py report.md \
        --outdir ./gdoc_out --theme blue --font Arial --scale standard --clipboard
      ```
+     Then tell the user:
+     - Rich text is in their clipboard (open a blank Google Doc and press
+       `Cmd+V`) and `.docx` is ready to upload to Google Drive.
+     - Offer 1-time direct Google Drive setup for next time: connect a Google
+       Drive/Docs MCP server or run `python3 scripts/gdoc_api.py setup --install-deps --credentials <path-to-client-secret.json>`.
 
-5. **Verify Deliverable**
+4. **Verify Deliverable**
    - Confirm no em dashes or AI-giveaway phrasing slipped into the final draft.
    - Confirm the Google Drive URL (if published) or verify the generated `.docx`
      and `.html` files exist and report their exact paths.
