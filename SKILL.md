@@ -42,34 +42,33 @@ executive briefs, and summaries).
        Use plain lines or bullets for those. Reserve tables for technical specs,
        comparisons, benchmarks, or detailed multi-column data.
 
-3. **Check Google Drive Publishing Mode**
-   - Run the API readiness check (from this skill's directory):
+3. **Check Google Drive Publishing Mode (Primary)**
+   - Run the API readiness check (use active `.venv` Python if available):
      ```bash
      python3 scripts/gdoc_api.py --check
      ```
    - **If API ready**: publish directly to Google Drive as a native Google Doc
      and return the clickable `https://docs.google.com/document/d/.../edit` URL.
-   - **If API not configured**: export Google-Docs-tuned HTML, `.docx`, and
-     rich clipboard text using `scripts/export_gdoc.py` so the user can
-     immediately `Cmd+V` into a blank Google Doc or upload the `.docx` to Google
-     Drive -> *Open with Google Docs*.
+   - **If API not configured**: offer to run the one-time setup so the agent can
+     create Google Docs directly:
+     ```bash
+     python3 scripts/gdoc_api.py setup --install-deps --credentials /path/to/client_secret.json
+     ```
+     (Or fall back to `scripts/export_gdoc.py` for `.docx` / HTML / clipboard if
+     the user prefers not to connect Google Drive yet.)
 
-4. **Publish or Export**
-   - **Direct Google Drive publish (when configured):**
+4. **Publish Directly to Google Drive (or Export)**
+   - **Direct Google Drive publish (primary):**
      ```bash
      python3 scripts/gdoc_api.py publish report.md \
        --title "Q4 Architecture Proposal" \
-       --theme blue --font Arial --scale standard
+       --theme blue --font Arial --scale standard --open
      ```
-   - **Local Google Docs export + rich clipboard:**
+   - **Local export fallback (`.docx`, HTML, macOS clipboard):**
      ```bash
      python3 scripts/export_gdoc.py report.md \
        --outdir ./gdoc_out --theme blue --font Arial --scale standard --clipboard
      ```
-     Outputs:
-     - `report.html`: Styled HTML tuned for Google Docs import
-     - `report.docx`: Word document ready for Google Drive -> *Open with Google Docs*
-     - Clipboard (macOS): Rich RTF copied via `pbcopy` for direct `Cmd+V` into Google Docs
 
 5. **Verify Deliverable**
    - Confirm no em dashes or AI-giveaway phrasing slipped into the final draft.

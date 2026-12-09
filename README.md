@@ -36,12 +36,12 @@ git clone https://github.com/Jatinbhardwaj-093/gdoc-skill.git .agents/skills/gdo
 ## Prerequisites
 
 - **Required for export**: Python 3.10+ and [`pandoc`](https://pandoc.org/installing.html) (`brew install pandoc` on macOS, `apt install pandoc` on Ubuntu/Debian).
-- **Optional (Direct Google Drive publishing)**:
-  1. Install Python dependencies:
+- **Direct Google Drive publishing (recommended)**:
+  1. Enable **Google Drive API** in [Google Cloud Console](https://console.cloud.google.com/apis/library/drive.googleapis.com) and create an **OAuth 2.0 Client ID (Desktop app)** JSON.
+  2. Run the one-time setup command (installs deps, stores credentials locally in `~/.config/gdoc/`, and opens browser sign-in):
      ```bash
-     pip install -r requirements.txt
+     python3 scripts/gdoc_api.py setup --install-deps --credentials ~/Downloads/client_secret_*.json
      ```
-  2. In [Google Cloud Console](https://console.cloud.google.com/), enable **Google Drive API**, create an **OAuth 2.0 Client ID (Desktop app)**, and save the downloaded JSON to `~/.config/gdoc/credentials.json`.
 
 ## Usage
 
