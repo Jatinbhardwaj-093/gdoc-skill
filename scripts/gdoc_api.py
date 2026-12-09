@@ -43,6 +43,7 @@ def print_setup_help() -> None:
 2. Enable Google Drive API & create OAuth Desktop credentials:
    - Open: https://console.cloud.google.com/apis/library/drive.googleapis.com
    - Enable "Google Drive API"
+   - Go to Google Auth Platform -> Audience -> add your email under "Test users"
    - Go to APIs & Services -> Credentials -> Create Credentials -> OAuth client ID
    - Application type: Desktop app -> Download JSON
 3. Run setup with the downloaded JSON file:
