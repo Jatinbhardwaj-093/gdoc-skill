@@ -67,7 +67,14 @@ def get_drive_service():
     return build("drive", "v3", credentials=creds)
 
 
-def publish_file(input_path: Path, title: str | None) -> str:
+def publish_file(
+    input_path: Path,
+    title: str | None,
+    theme: str = "blue",
+    accent_color: str | None = None,
+    font: str = "Arial",
+    scale: str = "standard",
+) -> str:
     from googleapiclient.http import MediaFileUpload
 
     doc_title = title or input_path.stem.replace("-", " ").replace("_", " ").title()
@@ -76,7 +83,14 @@ def publish_file(input_path: Path, title: str | None) -> str:
     if input_path.suffix.lower() in {".md", ".markdown"}:
         from export_gdoc import build_styled_html
 
-        styled = build_styled_html(input_path, title=doc_title)
+        styled = build_styled_html(
+            input_path,
+            title=doc_title,
+            theme=theme,
+            accent_color=accent_color,
+            font=font,
+            scale=scale,
+        )
         tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
         tmp.write(styled)
         tmp.close()
@@ -102,6 +116,10 @@ def main() -> int:
     pub = sub.add_parser("publish", help="Publish a Markdown or HTML file as a Google Doc")
     pub.add_argument("input", type=Path, help="Path to .md or .html file")
     pub.add_argument("--title", type=str, default=None, help="Google Doc title")
+    pub.add_argument("--theme", default="blue", help="Color theme (blue, slate, emerald, warm, mono)")
+    pub.add_argument("--accent-color", type=str, default=None, help="Custom hex accent color")
+    pub.add_argument("--font", type=str, default="Arial", help="Primary font family")
+    pub.add_argument("--scale", default="standard", help="Proportional size scale (compact, standard, editorial)")
 
     args = parser.parse_args()
 
@@ -130,7 +148,14 @@ def main() -> int:
         if not args.input.exists():
             print(f"Error: File not found: {args.input}", file=sys.stderr)
             return 1
-        url = publish_file(args.input, args.title)
+        url = publish_file(
+            args.input,
+            args.title,
+            theme=args.theme,
+            accent_color=args.accent_color,
+            font=args.font,
+            scale=args.scale,
+        )
         print(f"Published Google Doc: {url}")
         return 0
 

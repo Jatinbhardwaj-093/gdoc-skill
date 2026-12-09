@@ -1,34 +1,48 @@
 ---
 name: gdoc
 description: >-
-  Create polished, executive-ready Google Docs (Google Drive documents) such as
+  Create polished, human-written Google Docs (Google Drive documents) such as
   proposals, reports, PRDs, RFCs, design docs, and briefs directly from an AI
-  agent. Publishes natively to Google Drive via API when configured, or exports
-  Google-Docs-formatted DOCX, HTML, and rich clipboard text for instant paste
-  or upload. Not for plain local notes or scratch buffers—specifically for
-  producing formatted Google Drive deliverables.
+  agent. Supports customizable color themes, typography, and proportional sizing
+  (or matching a user-provided reference). Publishes natively to Google Drive via
+  API when configured, or exports Google-Docs-formatted DOCX, HTML, and rich
+  clipboard text. Not for plain local notes or scratch buffers.
 ---
 
 # Google Doc (`gdoc`) Skill
 
-Enable any AI agent to author, format, and deliver publication-grade **Google
-Docs in Google Drive**—such as client proposals, technical reports, PRDs, RFCs,
-executive briefs, and meeting summaries.
+Enable any AI agent to author, format, and deliver natural, publication-grade
+**Google Docs in Google Drive** (proposals, technical reports, PRDs, RFCs,
+executive briefs, and summaries).
 
 > Resolve all relative paths (`references/...`, `scripts/...`) against the
 > directory containing this `SKILL.md` file.
 
 ## Workflow
 
-1. **Clarify Deliverable & Structure**
-   - Confirm the Google Drive deliverable type: Proposal, Report, PRD, RFC /
-     Design Doc, Executive Brief, or Meeting Notes.
-   - Follow [references/formatting_guide.md](./references/formatting_guide.md)
-     for hierarchy, metadata tables, callout boxes, comparison tables, and
-     spacing.
-   - Draft the document in Markdown first (in the workspace or temp directory).
+1. **Clarify Deliverable, Style & Preferences**
+   - Confirm the deliverable type (Proposal, Report, PRD, RFC, Brief, etc.).
+   - Offer the user quick customization choices before finalizing formatting, OR
+     ask if they have a reference document/style to match:
+     - **Theme / Color**: `blue` (default), `slate`, `emerald`, `warm`, `mono`,
+       or a custom `--accent-color "#RRGGBB"`.
+     - **Font & Proportional Scale**: `Arial` / `Georgia` / `Inter` / `Roboto`,
+       and scale `compact`, `standard` (default), or `editorial`.
+     - If the user skips or says "default", use `blue` + `Arial` + `standard`.
 
-2. **Check Google Drive Publishing Mode**
+2. **Draft with Human Writing Rules**
+   - Follow [references/formatting_guide.md](./references/formatting_guide.md)
+     strictly:
+     - **No em dashes (`—`)** anywhere. Use commas, periods, colons, or
+       parentheses.
+     - **No AI jargon or giveaways** (no *delve, leverage, synergy, holistic,
+       robust, seamless, tapestry*, no *"It is important to note"*).
+     - **Smart table discipline**: Never use tables for simple details like
+       About Me, author/date metadata, categories, or short key-value lists.
+       Use plain lines or bullets for those. Reserve tables for technical specs,
+       comparisons, benchmarks, or detailed multi-column data.
+
+3. **Check Google Drive Publishing Mode**
    - Run the API readiness check (from this skill's directory):
      ```bash
      python3 scripts/gdoc_api.py --check
@@ -39,27 +53,25 @@ executive briefs, and meeting summaries.
      rich clipboard text using `scripts/export_gdoc.py` so the user can
      immediately `Cmd+V` into a blank Google Doc or upload the `.docx` to Google
      Drive -> *Open with Google Docs*.
-   - If the user wants direct Google Drive creation, share the setup steps from:
-     ```bash
-     python3 scripts/gdoc_api.py --setup-help
-     ```
 
-3. **Publish or Export**
-   - **Direct Google Drive publish (preferred when configured):**
+4. **Publish or Export**
+   - **Direct Google Drive publish (when configured):**
      ```bash
-     python3 scripts/gdoc_api.py publish report.md --title "Q4 Architecture Proposal"
+     python3 scripts/gdoc_api.py publish report.md \
+       --title "Q4 Architecture Proposal" \
+       --theme blue --font Arial --scale standard
      ```
-     (`gdoc_api.py` automatically applies the Google Docs HTML styling before
-     uploading to Google Drive as `application/vnd.google-apps.document`.)
    - **Local Google Docs export + rich clipboard:**
      ```bash
-     python3 scripts/export_gdoc.py report.md --outdir ./gdoc_out --clipboard
+     python3 scripts/export_gdoc.py report.md \
+       --outdir ./gdoc_out --theme blue --font Arial --scale standard --clipboard
      ```
      Outputs:
      - `report.html`: Styled HTML tuned for Google Docs import
      - `report.docx`: Word document ready for Google Drive -> *Open with Google Docs*
      - Clipboard (macOS): Rich RTF copied via `pbcopy` for direct `Cmd+V` into Google Docs
 
-4. **Verify Deliverable**
+5. **Verify Deliverable**
+   - Confirm no em dashes or AI-giveaway phrasing slipped into the final draft.
    - Confirm the Google Drive URL (if published) or verify the generated `.docx`
      and `.html` files exist and report their exact paths.
